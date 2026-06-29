@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: library-system
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:library_db}?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1 FROM DUAL
+      test-on-borrow: false
+      test-on-return: false
+      test-while-idle: true
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DB:0}
+    timeout: 2000ms
+
+  # 前端静态资源（生产模式从 frontend/dist 加载）
+  web:
+    resources:
+      static-locations:
+        - classpath:/static/
+        - file:./frontend/dist/
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# JWT 配置
+jwt:
+  secret: library-system-jwt-secret-key-2024-must-be-at-least-256-bits-long
+  access-token-expiration: 7200       # Access Token 过期时间，单位秒（默认2小时）
+  refresh-token-expiration: 604800    # Refresh Token 过期时间，单位秒（默认7天）
+
+server:
+  port: 8888
+  servlet:
+    context-path: /
+
+logging:
+  level:
+    root: INFO
+    com.yx: DEBUG
+    org.springframework.web: DEBUG
+    org.mybatis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/library-system.log
+    max-size: 10MB
+    max-history: 30

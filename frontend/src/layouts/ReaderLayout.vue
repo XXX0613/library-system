@@ -1,0 +1,156 @@
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { ElMessageBox } from 'element-plus'
+
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
+
+const isCollapse = ref(false)
+
+const menuItems = [
+  { path: '/reader/dashboard', title: '我的首页', icon: 'Odometer' },
+  { path: '/reader/books', title: '图书查询', icon: 'Reading' },
+  { path: '/reader/lends', title: '我的借阅', icon: 'Document' },
+  { path: '/reader/profile', title: '个人信息', icon: 'User' },
+  { path: '/reader/messages', title: '消息中心', icon: 'Bell' }
+]
+
+const activeMenu = computed(() => route.path)
+
+const handleMenuSelect = (path) => {
+  router.push(path)
+}
+
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    authStore.logout()
+    router.push('/login')
+  } catch {
+    // 用户取消
+  }
+}
+</script>
+
+<template>
+  <div class="reader-layout">
+    <!-- 侧边栏 -->
+    <el-aside :width="isCollapse ? '64px' : '220px'" class="sidebar">
+      <div class="logo">
+        <span v-show="!isCollapse">图书管理系统</span>
+        <span v-show="isCollapse">图书</span>
+      </div>
+      <el-menu
+        :default-active="activeMenu"
+        :collapse="isCollapse"
+        background-color="#304156"
+        text-color="#bfcbd9"
+        active-text-color="#67C23A"
+        @select="handleMenuSelect"
+      >
+        <el-menu-item v-for="item in menuItems" :key="item.path" :index="item.path">
+          <el-icon><component :is="item.icon" /></el-icon>
+          <template #title>{{ item.title }}</template>
+        </el-menu-item>
+      </el-menu>
+    </el-aside>
+
+    <!-- 主区域 -->
+    <el-container>
+      <el-header class="header">
+        <div class="header-left">
+          <el-icon
+            class="collapse-btn"
+            @click="isCollapse = !isCollapse"
+          >
+            <Fold v-if="!isCollapse" />
+            <Expand v-else />
+          </el-icon>
+        </div>
+        <div class="header-right">
+          <span class="username">{{ authStore.username }}</span>
+          <el-tag type="success" size="small">读者</el-tag>
+          <el-button type="danger" text @click="handleLogout">退出</el-button>
+        </div>
+      </el-header>
+
+      <el-main class="main-content">
+        <router-view />
+      </el-main>
+    </el-container>
+  </div>
+</template>
+
+<style scoped>
+.reader-layout {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  background-color: #304156;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.3s;
+}
+
+.sidebar .el-menu {
+  border-right: none;
+}
+
+.logo {
+  height: 60px;
+  line-height: 60px;
+  text-align: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: #263445;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #e6e6e6;
+  padding: 0 20px;
+  height: 60px;
+}
+
+.collapse-btn {
+  font-size: 22px;
+  cursor: pointer;
+  color: #666;
+}
+
+.collapse-btn:hover {
+  color: #67C23A;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.username {
+  color: #333;
+  font-size: 14px;
+}
+
+.main-content {
+  background: #f0f2f5;
+  min-height: calc(100vh - 60px);
+  padding: 20px;
+}
+</style>
